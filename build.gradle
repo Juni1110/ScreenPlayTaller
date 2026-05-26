@@ -2,6 +2,9 @@ buildscript {
     repositories {
         mavenCentral()
     }
+    dependencies {
+        classpath "net.serenity-bdd:serenity-reports:4.1.0"
+    }
 }
 
 plugins {
@@ -10,6 +13,7 @@ plugins {
     id 'eclipse'
     id 'idea'
 }
+
 
 group 'co.edu.udea.certification'
 
@@ -45,17 +49,38 @@ dependencies {
     implementation 'org.slf4j:slf4j-simple:2.0.5'
     testImplementation("io.github.bonigarcia:webdrivermanager:5.4.1")
 
-    //Lombok dependencies
-    compileOnly "org.projectlombok:lombok:${lombokVersion}"
-    annotationProcessor  "org.projectlombok:lombok:${lombokVersion}"
-    testCompileOnly  "org.projectlombok:lombok:${lombokVersion}"
+    //Lombok no compatible con Java 21+ en esta version; modelo reescrito como POJO
 
     //Additional library
     implementation group: 'org.apache.commons', name: 'commons-dbcp2', version: '2.12.0'
 
 }
 
-tasks.named('test') {
-    // System configs
+task cleanSerenityResults {
+    group = 'Serenity'
+    description = 'Deletes previous Serenity JSON results so stale data does not pollute the report'
+    doLast {
+        delete fileTree("${project.projectDir}/target/site/serenity") {
+            include '**/*.json'
+        }
+    }
+}
 
+tasks.named('test') {
+    dependsOn cleanSerenityResults
+    finalizedBy aggregate
+}
+
+task aggregate {
+    group = 'Serenity'
+    description = 'Generates the Serenity BDD HTML report from JSON results in target/site/serenity'
+    mustRunAfter test
+    doLast {
+        def outputDir = new File("${project.projectDir}/target/site/serenity")
+        def reporter = new net.thucydides.core.reports.html.HtmlAggregateStoryReporter("default")
+        reporter.setSourceDirectory(outputDir)
+        reporter.setOutputDirectory(outputDir)
+        reporter.generateReportsForTestResultsFrom(outputDir)
+        println "Serenity report generated at: ${outputDir.absolutePath}/index.html"
+    }
 }
