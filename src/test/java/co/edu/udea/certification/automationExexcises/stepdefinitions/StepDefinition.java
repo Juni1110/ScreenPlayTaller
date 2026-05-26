@@ -1,19 +1,10 @@
 package co.edu.udea.certification.automationExexcises.stepdefinitions;
 
-import io.cucumber.java.Before;
-import io.cucumber.java.en.Given;
-import net.serenitybdd.screenplay.actions.Open;
-import net.serenitybdd.screenplay.actors.OnStage;
-import net.serenitybdd.screenplay.actors.OnlineCast;
-
+// Steps separados por responsabilidad en archivos independientes:
+// - NavigationSteps.java  (@Before, @After, @Dado navegación)
+// - RegisterSteps.java    (registro, logout, login con cuenta registrada)
+// - LoginSteps.java       (login con credenciales, assertsiones de autenticación)
+// - ProductsSteps.java    (búsqueda de productos)
+// - CartSteps.java        (carrito: ver detalles, agregar, navegar, assertions)
 public class StepDefinition {
-
-    @Before
-    public void config(){
-        OnStage.setTheStage(new OnlineCast());
-        OnStage.theActorCalled("user");
-    }
-
-    @Given("This method is responsible for parameterizing the instantiation of chromedriver")    public void thisMethodIsResponsibleForParameterizingTheInstantiationOfChromedriver() {         OnStage.theActorInTheSpotlight().wasAbleTo(Open.browserOn().thePageNamed("pages.swaglabsUrl"));    }
-
 }
